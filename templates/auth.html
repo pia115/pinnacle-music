@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="console-container">
+
+    <img src="{{ url_for('static', filename='images/console.png') }}" class="console">
+
+    <div class="screen-content">
+
+        <!-- NO welcome text (you said you don’t want it) -->
+
+        <form method="POST">
+
+            <input type="text" name="username" placeholder="username"><br>
+
+            <input type="password" name="password" placeholder="password"><br>
+
+            {% if mode == "signup" %}
+            <input type="email" name="email" placeholder="email"><br>
+            {% endif %}
+
+            <button type="submit">{{ mode }}</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="console-container">
+
+    <img src="{{ url_for('static', filename='images/console.png') }}" class="console">
+
+    <!-- OVERLAY CONTENT -->
+    <div class="screen-content">
+
+        <a href="/auth/login" class="link-btn">login -</a><br>
+        <a href="/auth/signup" class="link-btn">signup -</a>
+    </div>
+
+</div>
+
+</body>
+</html>

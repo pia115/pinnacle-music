@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Playlist</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: #f5f0c0;
+            font-family: 'Caveat', cursive;
+            min-height: 100vh;
+        }
+
+        .page-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 36px 16px 60px;
+        }
+
+        .playlist-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .playlist-header h1 {
+            font-size: 48px;
+            font-weight: 700;
+            color: #3a3028;
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+
+        .playlist-header .subtitle {
+            font-size: 20px;
+            color: #7a6a5a;
+            margin-top: 6px;
+            font-family: 'DM Serif Display', serif;
+            font-weight: 400;
+        }
+
+        /* 27-square grid: 9 cols × 3 rows */
+        .song-grid {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 8px;
+            margin-bottom: 36px;
+}
+
+        .song-tile {
+            aspect-ratio: 1;
+            border-radius: 4px;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            transition: transform 0.15s ease;
+        }
+
+        .song-tile:hover {
+            transform: scale(1.04);
+            z-index: 10;
+        }
+
+        /* LIKED songs — warm pinkish palette */
+        .song-tile.liked {
+            background: #e8b4c2;
+            border: 2px solid #c4728e;
+        }
+
+        /* Regular songs — soft yellow/cream */
+        .song-tile.regular {
+            background: #e8dfa0;
+            border: 2px solid #c8b860;
+        }
+
+        /* Empty squares */
+        .song-tile.empty {
+            background: transparent;
+            border: 2px dashed #c8b878;
+            opacity: 0.35;
+            cursor: default;
+        }
+        .song-tile.empty:hover { transform: none; }
+
+        /* Rank badge for top liked songs */
+        .rank-badge {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 18px;
+            height: 18px;
+            background: #84435e;
+            color: #fff;
+            font-size: 10px;
+            font-family: 'Caveat', cursive;
+            font-weight: 700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        /* Heart icon for liked */
+        .heart-icon {
+            position: absolute;
+            top: 4px;
+            right: 5px;
+            font-size: 12px;
+            color: #84435e;
+        }
+
+        /* Song label at bottom */
+        .tile-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(250, 240, 190, 0.88);
+            padding: 3px 4px;
+            font-size: 10.5px;
+            font-family: 'DM Serif Display', serif;
+            font-weight: 600;
+            color: #3a3028;
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        .tile-label .artist {
+            font-weight: 400;
+            color: #6a5a4a;
+            font-size: 8.5px;
+        }
+
+        /* Tooltip on hover */
+        .song-tile:not(.empty) .tooltip {
+            display: none;
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #3a3028;
+            color: #f5f0c0;
+            font-size: 13px;
+            font-family: 'Caveat', cursive;
+            padding: 6px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .song-tile:not(.empty):hover .tooltip {
+            display: block;
+        }
+
+        /* hidden tiles before "show more" */
+        .song-tile.hidden-tile {
+            display: none;
+        }
+
+        /* show more button */
+        .show-more-btn {
+            background: #c8b860;
+            color: #3a3028;
+            font-family: 'Caveat', cursive;
+            font-size: 20px;
+            font-weight: 600;
+            padding: 10px 28px;
+            border-radius: 22px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.1s ease, opacity 0.1s ease;
+        }
+        
+        .show-more-btn:hover { opacity: 0.85; transform: scale(0.98); }
+
+        .top5-label {
+            text-align: center;
+            font-family: 'Caveat', cursive;
+            font-size: 19px;
+            color: #84435e;
+            margin-top: -20px;
+            margin-bottom: 28px;
+            letter-spacing: 0.3px;
+        }
+
+        /* LIKE FORM — hidden, triggered by clicking tile */
+        .like-form { display: none; }
+
+        /* Bottom controls */
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: 'Caveat', cursive;
+            font-size: 18px;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.1s ease, opacity 0.1s ease;
+        }
+
+        .btn:hover { opacity: 0.85; transform: scale(0.98); }
+
+        .btn-primary {
+            background: #84435e;
+            color: #f5f0c0;
+        }
+
+        .btn-secondary {
+            background: #c8b860;
+            color: #3a3028;
+        }
+
+        /* Section label above grid rows */
+        .row-labels {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .liked-section-label {
+            grid-column: 1 / -1;
+            font-size: 14px;
+            color: #84435e;
+            font-weight: 600;
+            margin-bottom: 4px;
+            margin-top: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        /* notification toast */
+        #toast {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(60px);
+            background: #84435e;
+            color: #f5f0c0;
+            font-family: 'Caveat', cursive;
+            font-size: 17px;
+            padding: 10px 24px;
+            border-radius: 20px;
+            transition: transform 0.3s ease;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+    <div class="playlist-header">
+        <h1>your playlist ♩</h1>
+        <p class="subtitle">{{ display_name.replace('_', ' ') }} — {{ time_tag }}</p>
+    </div>
+
+    {# Split songs: liked (score > 0 from interactions) vs regular #}
+    {# songs is a list of tuples: (id, title, artist, genre, situation, time_tag) #}
+    {# We rely on the fact that generate_playlist already sorts liked songs first #}
+
+    {% set liked_songs = [] %}
+    {% set regular_songs = [] %}
+
+    {# song[6] = liked flag if we add it, else we sort by position assuming liked come first #}
+    {# Since generate_playlist sorts by score descending and liked = +5, we can pass liked_ids separately #}
+    {# For now we use the liked_ids passed from the route #}
+
+    <div class="song-grid">
+        {% set total_slots = 27 %}
+        {% set song_count = songs | length %}
+
+        {% for i in range(total_slots) %}
+            {% if i < song_count %}
+                {% set song = songs[i] %}
+                {% set is_liked = song[0] in liked_ids %}
+                <div class="song-tile {{ 'liked' if is_liked else 'regular' }} {{ 'hidden-tile' if i >= 5 and not show_all else '' }}""
+                     onclick="likeSong('{{ song[0] }}', '{{ situation }}', '{{ time_tag }}', this)"
+                     title="{{ song[1] }} — {{ song[2] }}">
+                     <img src="{{ url_for('static', filename='images/' ~ loop.index ~ '.jpg') }}">
+
+                    {% if is_liked %}
+                        <div class="rank-badge">{{ like_counts[song[0]] if song[0] in like_counts else '' }}</div>
+                        <div class="heart-icon">♥</div>
+                    {% endif %}
+
+                <div class="tile-label">
+                    {{ song[1][:14] }}{% if song[1]|length > 14 %}…{% endif %}
+                    <div class="artist">{{ song[2][:13] }}{% if song[2]|length > 13 %}…{% endif %}</div>
+                </div>
+
+                <div class="tooltip">{{ song[1] }} · {{ song[2] }}</div>
+
+                <form class="like-form" method="POST" action="/like" id="like-form-{{ song[0] }}">
+                    <input type="hidden" name="song_id" value="{{ song[0] }}"> <input type="hidden" name="show_all" value="{{ 'true' if show_all else 'false' }}">
+                    <input type="hidden" name="situation" value="{{ situation }}"> <input type="hidden" name="show_all" value="{{ 'true' if show_all else 'false' }}">
+                    <input type="hidden" name="time_tag" value="{{ time_tag }}"> <input type="hidden" name="show_all" value="{{ 'true' if show_all else 'false' }}">
+                </form>
+            </div>
+        {% else %}
+            <div class="song-tile empty {{ 'hidden-tile' if i >= 5 and not show_all else '' }}"></div>
+        {% endif %}
+    {% endfor %}
+    </div>
+
+    {% if not show_all %}
+        <p class="top5-label">here are your top 5 most liked songs from this playlist ♡</p>
+    {% endif %}
+
+    <div class="controls">
+        <a href="/mood"><button class="btn btn-primary">generate again</button></a>
+        {% if not show_all %}
+            <a href="/playlist?situation={{ situation }}&time={{ time_tag }}&show_all=true">
+                <button class="show-more-btn">show more ↓</button>
+            </a>
+        {% else %}
+            <a href="/playlist?situation={{ situation }}&time={{ time_tag }}&show_all=false">
+                <button class="show-more-btn">your top 5 ♡</button>
+            </a>
+        {% endif %}
+    </div>
+
+<div id="toast">♥ liked!</div>
+
+<script>
+    function likeSong(songId, situation, timeTag, tile) {
+        if (tile.classList.contains('empty')) return;
+
+        const form = document.getElementById('like-form-' + songId);
+        if (form) {
+            showToast();
+            setTimeout(() => form.submit(), 600);
+        }
+    }
+
+    function showToast() {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+</script>
+
+</body>
+</html>
+
+

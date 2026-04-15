@@ -1,0 +1,183 @@
+body {
+    margin: 0;
+    background: #fdf6f9;
+    font-family: 'Caveat', cursive;
+}
+
+/* container */
+.console-container {
+    position: relative;
+    width: 107vw;  
+    max-width: 1700px;
+    margin: 10px auto;
+    top: 20%;
+    left: -4%;
+}
+
+
+/* image */
+.console {
+    width: 100%;
+    pointer-events: none;
+}
+
+/* overlay text INSIDE screen */
+.screen-content {
+    position: absolute;
+    top: 25%;
+    left: 20%;
+    width: 60%;
+    text-align: center;
+    z-index: 2;
+}
+
+/* welcome text */
+.screen-content h1 {
+    color: #d48fa6;
+    font-size: 40px;
+    margin-bottom: 20px;
+}
+.screen-content form {
+    margin-top: 12px;
+}
+
+.screen-content input {
+    width: 80%;
+    padding: 8px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-family: 'Caveat', cursive;
+}
+
+.screen-content button {
+    padding: 8px 20px;
+    border-radius: 15px;
+    border: none;
+    background: #e8b6c5;
+    cursor: pointer;
+}
+
+/* links */
+.link-btn {
+    color: #3d6b4f;
+    text-decoration: none;
+    font-size: 22px;
+}
+
+.link-btn:hover {
+    text-decoration: underline;
+}
+
+/* form */
+input {
+    margin: 8px 0;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    margin-top: 10px;
+    padding: 8px 15px;
+    border-radius: 10px;
+    border: none;
+    background: #e8b6c5;
+}
+
+
+/* 💅 BUTTON */
+.generate-btn {
+    margin-top: 15px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 15px;
+    background-color: #84435e;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* OR text spacing */
+.or-text {
+    margin: 15px 0;
+}
+
+/* hide search button (enter key works) */
+.hidden-btn {
+    display: none;
+}
+
+
+/* 🌸 WRAPPER */
+.mood-wrapper {
+    position: relative;
+    width: 100vw;
+    max-width: 1500px;
+    margin: -70px auto;
+}
+
+/* 🖼 IMAGE */
+.mood-bg {
+    width: 100%;
+    display: block;
+}
+
+.mood-content {
+    position: absolute;
+    top: 54%;
+    left: 58%;
+    transform: translate(-50%, -50%);
+
+    width: 28%;
+    text-align: center;
+}
+
+/* ✨ TEXT */
+.mood-content h1 {
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+.mood-content p {
+    font-weight: bold;
+    margin: 8px 0;
+}
+
+.mood-content input {
+    width: 75%;
+    padding: 6px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+/* 🎯 DROPDOWN */
+.mood-content select {
+    width: 75%;
+    padding: 6px;
+    margin: 6px 0;
+    border-radius: 8px;
+}
+
+/* 💅 BUTTON */
+.mood-content button {
+    margin-top: 12px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    border: none;
+    background: #e8b6c5;
+    cursor: pointer;
+}
+
+
+/* OR spacing */
+.or-text {
+    margin: 10px 0;
+}
+
+
+.song-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+

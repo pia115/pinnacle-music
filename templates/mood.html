@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Pick Your Mood</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="mood-page">
+
+    <!-- 💖 CONTENT -->
+    <div class="mood-wrapper">
+
+        <img src="{{ url_for('static', filename='images/whimsy.png') }}" class="mood-bg">
+    
+        <div class="mood-content">
+            <h1>PICK YOUR MOOD</h1>
+    
+            <form action="/playlist" method="POST">
+                <p>SEARCH</p>
+                <input type="text" name="search" placeholder="Type your mood...">
+            </form>
+    
+            <p class="or-text">OR</p>
+    
+            <form action="/playlist" method="POST">
+                <p>SELECT MANUALLY</p>
+    
+                <select name="situation">
+                    <option value="study">Study</option>
+                    <option value="gym">Gym</option>
+                    <option value="getting_ready">Getting Ready</option>
+                </select>
+    
+                <select name="time">
+                    <option value="morning">Morning</option>
+                    <option value="evening">Evening</option>
+                    <option value="night">Night</option>
+                </select>
+    
+                <button type="submit">GENERATE PLAYLIST</button>
+            </form>
+        </div>
+    
+    </div>
+
+</body>
+</html>
